@@ -43,6 +43,31 @@ nav {
 /* Evitar que el contenedor principal quede demasiado pegado al navbar */
 .container { padding-top: 20px; }
 
+/* Small utilities for navbar elements */
+.brand-link { text-decoration: none; color: white; margin-left: 0; display: inline-flex; align-items: center; gap: 6px; }
+.coins-badge { margin-right: 8px; font-size: 0.95rem; font-weight: 800; color: var(--neon-green); white-space: nowrap; }
+
+/* Avatar in navbar: fixed size, circular, won't overflow */
+.nav-avatar {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--neon-green);
+  color: black;
+  font-weight: bold;
+  box-shadow: 0 0 8px rgba(0,255,65,0.12);
+  flex-shrink: 0;
+}
+
+.nav-links { min-width: 0; }
+
+/* Contenedor relativo para el avatar y dropdown */
+.user-menu-container { position: relative; display: inline-flex; align-items: center; }
+.user-dropdown { z-index: 1100; }
+
 /* --- UTILIDADES --- */
 .text-center { text-align: center; }
 .text-neon { color: var(--neon-green); }
@@ -69,8 +94,13 @@ nav {
   text-align: center;
   width: 100%;
   display: flex;
-  flex-direction: column;
+  /* Prefer row layout with wrapping: avatar + info sit side-by-side on wide screens
+     but will wrap into column on narrow screens to avoid overflow. */
+  flex-direction: row;
   align-items: center;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
 }
 
 .profile-avatar {
@@ -94,6 +124,24 @@ nav {
   font-size: 2rem;
   text-transform: uppercase;
   letter-spacing: 1px;
+  /* Permitir que el nombre se muestre en múltiples líneas sin quebrar palabras */
+  max-width: 100%;
+  word-break: normal;
+  overflow-wrap: normal;
+  text-align: center;
+  word-spacing: 0.2em;
+}
+
+/* --- CAJA DE AUTENTICACIÓN / LOGIN --- */
+.auth-box {
+  max-width: 420px;
+  width: 100%;
+  margin: 40px auto;
+  background: var(--panel-color);
+  padding: 28px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45);
 }
 
 /* --- ESTADÍSTICAS --- */
@@ -307,3 +355,781 @@ nav {
   vertical-align: middle;
   margin-left: 10px;
 }
+/* --- ESTILOS DEL NAVBAR Y MENÚ DE USUARIO --- */
+
+.profile-avatar-small {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: black;
+  border: 2px solid var(--neon-green);
+  color: var(--neon-green);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.profile-avatar-small:hover {
+  background: var(--neon-green);
+  color: black;
+  box-shadow: 0 0 10px var(--neon-green);
+}
+
+/* El Menú Flotante */
+.user-dropdown {
+  position: absolute;
+  top: 55px; /* Justo debajo del avatar */
+  right: 0;
+  background-color: var(--panel-color);
+  border: 1px solid var(--border-color);
+  border-top: 3px solid var(--neon-green);
+  border-radius: 8px;
+  width: 200px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dropdown-header {
+  padding: 15px;
+  background-color: black;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.dropdown-item {
+  padding: 12px 15px;
+  color: var(--text-muted);
+  text-decoration: none;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: 0.2s;
+  display: block;
+  width: 100%;
+}
+
+.dropdown-item:hover {
+  background-color: #222;
+  color: var(--neon-green);
+  padding-left: 20px; /* Efecto de desplazamiento */
+}
+
+.dropdown-divider {
+  height: 1px;
+  background-color: var(--border-color);
+  margin: 5px 0;
+}
+/* --- AÑADIR AL FINAL DE src/App.css --- */
+
+/* HERO SECTION (Banner Principal) */
+.hero-section {
+  width: 100%;
+  height: 400px;
+  background: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
+  border-bottom: 2px solid var(--neon-green);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 40px;
+  overflow: hidden;
+}
+
+.hero-content {
+  text-align: center;
+  z-index: 2;
+}
+
+.hero-tag {
+  background-color: var(--neon-green);
+  color: black;
+  padding: 5px 10px;
+  font-weight: bold;
+  font-size: 0.9rem;
+  display: inline-block;
+  margin-bottom: 15px;
+  border-radius: 4px;
+}
+
+/* GRILLA DE STREAMS (Estilo Trovo) */
+.stream-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* Tarjetas más anchas */
+  gap: 25px;
+  width: 100%;
+}
+
+.stream-card {
+  background-color: transparent;
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+
+.stream-card:hover {
+  transform: translateY(-5px);
+}
+
+.stream-card:hover .stream-title {
+  color: var(--neon-green);
+}
+
+.stream-thumbnail {
+  width: 100%;
+  aspect-ratio: 16/9; /* Formato de video */
+  background-color: #222;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+}
+
+.stream-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.3s;
+}
+
+.stream-thumbnail:hover img {
+  opacity: 0.8;
+}
+
+.viewer-count {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 2px 6px;
+  font-size: 0.8rem;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stream-info {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.stream-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #333;
+  border: 2px solid var(--neon-green);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: var(--neon-green);
+}
+
+.stream-text {
+  overflow: hidden;
+}
+
+.stream-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: white;
+}
+
+.stream-user {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin: 3px 0;
+}
+
+.stream-category {
+  display: inline-block;
+  background: #222;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.dot-live {
+  width: 8px;
+  height: 8px;
+  background-color: var(--live-red);
+  border-radius: 50%;
+  display: inline-block;
+}
+/* --- ESTILOS DE LA SALA DE STREAM (StreamRoom) --- */
+
+.stream-room-layout {
+  display: flex;
+  height: calc(100vh - 70px); /* Resta el alto del navbar */
+  overflow: hidden;
+}
+
+.video-column {
+  flex: 1;
+  background: black;
+  overflow-y: auto; /* Scroll si la info es larga */
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-column {
+  width: 350px;
+  background: #0e0e10;
+  border-left: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Reproductor de Video */
+.video-player-container {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.video-placeholder {
+  text-align: center;
+}
+
+.live-overlay-tag {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: var(--live-red);
+  color: white;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-weight: bold;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+/* Barra de Info */
+.stream-info-bar {
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.stream-actions {
+  display: flex;
+  gap: 15px;
+}
+
+.category-tag {
+  color: var(--neon-green);
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.tag-pill {
+  background: #222;
+  color: #aaa;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  margin-right: 5px;
+}
+
+.stream-description-box {
+  padding: 30px;
+  max-width: 800px;
+}
+
+/* Chat */
+.chat-header {
+  padding: 15px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-color);
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  font-size: 0.9rem;
+}
+
+.chat-message {
+  margin-bottom: 8px;
+  word-wrap: break-word;
+}
+
+.chat-input-area {
+  padding: 15px;
+  border-top: 1px solid var(--border-color);
+}
+
+.chat-input {
+  width: 75%;
+  padding: 10px;
+  background: #222;
+  border: 1px solid #444;
+  color: white;
+  border-radius: 4px;
+  outline: none;
+}
+
+.chat-input:focus { border-color: var(--neon-green); }
+
+.btn-chat {
+  width: 20%;
+  margin-left: 5%;
+  background: var(--neon-green);
+  border: none;
+  padding: 10px;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+}
+/* --- EFECTO NAVBAR DESPLEGABLE --- */
+nav {
+  transition: transform 0.3s ease-in-out; /* Animación suave */
+}
+
+.navbar-hidden {
+  transform: translateY(-100%); /* Mueve el menú hacia arriba para esconderlo */
+}
+/* --- ESTILOS PARA LA PÁGINA DE INICIO (LIMPIEZA) --- */
+
+.full-width {
+  width: 100%;
+}
+
+.hero-title {
+  font-size: 3rem;
+  margin: 10px 0;
+  text-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+}
+
+.hero-subtitle {
+  font-size: 1.2rem;
+  color: var(--text-muted);
+}
+
+.btn-hero {
+  font-size: 1.1rem;
+  padding: 12px 30px;
+  margin-top: 20px;
+}
+
+.filters-container {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 30px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  width: 100%;
+  justify-content: center;
+}
+
+.btn-filter {
+  padding: 8px 20px;
+  min-width: auto;
+  font-size: 0.9rem;
+  transition: 0.3s;
+}
+
+.grid-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.no-margin { margin: 0; }
+.text-small { font-size: 0.9rem; }
+
+.link-reset { text-decoration: none; }
+
+/* Borde especial para streams reales */
+.stream-card-real {
+  border: 1px solid var(--neon-green) !important;
+  box-shadow: 0 0 10px rgba(0, 255, 65, 0.2);
+}
+
+.thumb-gradient {
+  width: 100%;
+  height: 100%;
+  /* El background se mantiene inline porque es dinámico (cambia por usuario) */
+}
+
+/* --- ESTILOS PARA TyC Y NOSOTROS --- */
+.tyc-placeholder {
+  background: #222;
+  height: 200px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tyc-content {
+  text-align: left;
+  line-height: 1.6;
+}
+/* --- AÑADIR AL FINAL DE src/App.css --- */
+
+/* Layout de Sala de Stream */
+.stream-room-layout {
+  display: flex;
+  height: calc(100vh - 70px); /* Ocupa el espacio restante bajo el Navbar */
+  overflow: hidden;
+}
+
+.video-column {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.chat-column {
+  width: 350px;
+  min-width: 300px;
+  background: #0e0e10;
+  border-left: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Chat Input */
+.chat-input-area {
+  padding: 15px;
+  border-top: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.chat-input-area form {
+  display: flex;
+  gap: 5px;
+}
+
+.chat-input {
+  flex: 1;
+  padding: 10px;
+  background: #222;
+  border: 1px solid #444;
+  color: white;
+  border-radius: 4px;
+}
+
+.btn-chat {
+  background: var(--neon-green);
+  border: none;
+  padding: 10px;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  font-size: 0.9rem;
+}
+
+/* PESTAÑAS (TABS) */
+.chat-tabs {
+  display: flex;
+  justify-content: space-around;
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.tab-button {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 15px 5px;
+  color: var(--text-muted);
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+  border-bottom: 2px solid transparent;
+}
+
+.tab-button.active {
+  color: var(--neon-green);
+  border-bottom-color: var(--neon-green);
+}
+
+/* Regalos en la columna derecha */
+.gifts-tab-content {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+}
+
+.gift-shop-header {
+  padding: 10px;
+  background: #0a0a0a;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.gift-grid-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Player */
+.video-player-container {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.live-overlay-tag {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: var(--live-red);
+  color: white;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.stream-info-bar {
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  background: #0a0a0a;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+/* Barra de experiencia compacta al lado del chat */
+.viewer-progression-compact {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 8px 15px;
+  background: rgba(0, 255, 65, 0.05);
+  border-radius: 6px;
+  border: 1px solid rgba(0, 255, 65, 0.2);
+  flex-shrink: 0;
+}
+
+/* Contenedor de la barra de progreso compacta */
+.progress-bar-container-compact {
+  width: 150px;
+  height: 8px;
+  background: #222;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+.stream-text-container {
+    min-width: 0; /* Permite que este elemento se achique cuando el flexbox se lo pida */
+}
+/* --- HERRAMIENTAS (Horizontal Grid) --- */
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 25px;
+  width: 100%;
+  margin-bottom: 40px;
+}
+
+.tool-card {
+  background-color: var(--panel-color);
+  border: 1px solid var(--border-color);
+  padding: 25px;
+  border-radius: 10px;
+  text-align: center;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.tool-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--neon-green);
+}
+
+.tool-card h4 {
+  margin: 0 0 10px 0;
+  font-size: 1.1rem;
+  color: white;
+  font-weight: bold;
+}
+
+.tool-card p {
+  margin: 0 0 15px 0;
+  font-size: 0.9rem;
+}
+/* --- AÑADIR/COMPLETAR EN src/App.css --- */
+
+/* DashboardUnificado.tsx - Gift Management Modal */
+.gift-form .input-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+.gift-form .input-row > div {
+    flex: 1;
+}
+.existing-gifts-list {
+    max-height: 250px;
+    overflow-y: auto;
+}
+.gift-management-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    border-bottom: 1px solid #222;
+}
+.gift-icon-small {
+    font-size: 1.2rem;
+    margin-right: 15px;
+}
+.gift-name {
+    flex-grow: 1;
+    font-weight: bold;
+}
+.gift-cost {
+    margin-right: 15px;
+    color: var(--neon-green);
+    font-weight: bold;
+}
+.btn-danger-small {
+    background: #d32f2f;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: background 0.2s;
+}
+
+/* StreamRoom.tsx - Viewer Progression Bar */
+.viewer-progression-bar {
+    display: flex;
+    align-items: center;
+    padding: 10px 20px;
+    background: #111;
+    border-radius: 8px;
+    margin-top: 15px;
+    font-size: 0.9rem;
+}
+.progress-bar-container {
+    flex-grow: 1;
+    height: 8px;
+    background: #333;
+    border-radius: 4px;
+    margin-left: 20px;
+    overflow: hidden;
+}
+.progress-bar-fill {
+    height: 100%;
+    background: var(--neon-green);
+    transition: width 0.3s ease-out;
+}
+
+/* StreamRoom.tsx - Gift Shop Compact UI */
+.gift-grid-compact {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+    padding: 10px;
+    overflow-y: auto;
+    max-height: 500px;
+}
+.gift-card-compact {
+    background: #1e1e1e;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid #333;
+}
+.gift-info-row-compact {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    margin-top: 5px;
+}
+.btn-neon-compact {
+    background: var(--neon-green);
+    color: #1a1a1a;
+    border: none;
+    padding: 5px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.75rem;
+    transition: background 0.2s;
+    margin-top: 10px;
+}
+.btn-neon-compact:disabled {
+    background: #333;
+    color: #888;
+    cursor: not-allowed;
+}
+
+/* StreamRoom.tsx - Configuración de Niveles */
+.level-config-box-stream {
+    background: #111;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    margin-top: 20px;
+}
+.level-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #222;
+}
+.level-input-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.level-input-group .auth-input.input-small {
+    width: 60px;
+    text-align: center;
+}
+.text-red:hover { color: var(--live-red) !important; }

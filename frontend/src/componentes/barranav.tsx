@@ -1,18 +1,80 @@
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import MiModal from './Mimodal';
 
 const Navbar = () => {
-  const userStr = localStorage.getItem('user');
-  const user = userStr ? JSON.parse(userStr) : null;
-  const monedas = user?.rol === 'espectador' ? 100 : 0;
+  const [user, setUser] = useState<any>(null);
+  const [showMenu, setShowMenu] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [modal, setModal] = useState({ isOpen: false, title: '', message: '' });
+
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+
+  const checkUser = () => {
+    const userStr = localStorage.getItem('user');
+    if (userStr) {
+      const userData = JSON.parse(userStr);
+      if (userData.monedas === undefined) userData.monedas = 0;
+      if (userData.puntos === undefined) userData.puntos = 0;
+      setUser(userData);
+    } else {
+      setUser(null);
+    }
+    setShowMenu(false);
+  };
+
+  useEffect(() => {
+    checkUser();
+    window.addEventListener('auth-change', checkUser);
+    
+    return () => {
+      window.removeEventListener('auth-change', checkUser);
+    };
+  }, [location]); 
+
+  // Lógica de scroll (se mantiene)
+  useEffect(() => {
+    const controlNavbar = () => {
+      const currentScrollY = window.scrollY;
+      if (currentScrollY > lastScrollY && currentScrollY > 70) {
+        setIsVisible(false);
+      } else {
+        setIsVisible(true);
+      }
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener('scroll', controlNavbar);
+    return () => {
+      window.removeEventListener('scroll', controlNavbar);
+    };
+  }, [lastScrollY]);
 
   const handleLogout = () => {
     localStorage.clear();
-    window.location.href = '/';
+    setUser(null);
+    window.dispatchEvent(new Event('auth-change')); 
+    navigate('/login');
+  };
+
+  const handleOpcionNoDisponible = (titulo: string, msg: string) => {
+    setModal({ isOpen: true, title: titulo, message: msg });
+    setShowMenu(false);
   };
 
   return (
-    <nav>
-      {/* Logo Moderno Negro y Verde */}
+    <nav className={isVisible ? '' : 'navbar-hidden'}>
+      
+      <MiModal 
+        isOpen={modal.isOpen} 
+        onClose={() => setModal({...modal, isOpen: false})} 
+        type="alert" 
+        title={modal.title} 
+        message={modal.message} 
+      />
+
       <div className="brand">
         <div className="logo-icon">Sz</div>
         <Link to="/" style={{textDecoration: 'none', color: 'white', marginLeft: 0}}>
@@ -26,34 +88,43 @@ const Navbar = () => {
         <Link to="/tyc">Normas</Link>
         
         {user ? (
-          <>
-            {user.rol === 'espectador' && (
-              <span style={{marginRight: '15px', fontSize: '0.9rem', fontWeight: 'bold', color: '#00ff41'}}>
-                💎 {monedas} Coins
-              </span>
-            )}
+          <div style={{position: 'relative', display: 'flex', alignItems: 'center'}}>
             
-            {/* Avatar circular Verde */}
-            <span style={{
-                background: '#00ff41', 
-                color: 'black',
-                padding: '5px 10px', 
-                borderRadius: '50%', 
-                fontSize: '0.9rem', 
-                marginRight: '15px',
-                fontWeight: 'bold',
-                boxShadow: '0 0 5px #00ff41'
-            }}>
+            {/* --- SE ELIMINÓ EL SALDO DE MONEDAS (DIAMANTES) DE AQUÍ --- */}
+            
+            <div 
+              className="profile-avatar-small" 
+              onClick={() => setShowMenu(!showMenu)}
+              title="Menú de usuario"
+            >
               {user.nombre.charAt(0).toUpperCase()}
-            </span>
+            </div>
 
-            <button className="nav-btn-login" onClick={handleLogout}>
-              Salir
-            </button>
-          </>
+            {showMenu && (
+              <div className="user-dropdown">
+                <div className="dropdown-header">
+                  <p style={{margin:0, color:'white', fontWeight:'bold'}}>{user.nombre}</p>
+                </div>
+                
+                <Link to="/dashboard" className="dropdown-item">
+                  📊 Mi Panel
+                </Link>
+                
+                <Link to="/configuracion" className="dropdown-item">
+                  ⚙️ Configuración de Usuario
+                </Link>
+                
+                <div className="dropdown-divider"></div>
+                
+                <button className="dropdown-item text-red" onClick={handleLogout}>
+                  🚪 Cerrar Sesión
+                </button>
+              </div>
+            )}
+          </div>
         ) : (
           <Link to="/login">
-            <button className="btn-neon" style={{padding: '5px 15px', fontSize: '0.8rem'}}>Login</button>
+            <button className="nav-btn-login">INICIAR SESIÓN</button>
           </Link>
         )}
       </div>
