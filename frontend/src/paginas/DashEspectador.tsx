@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import ModalInfo from '../componentes/ModalInfo'; // <--- IMPORTAR
 
 const DashboardEspectador = () => {
   const userStr = localStorage.getItem('user');
@@ -14,6 +15,13 @@ const DashboardEspectador = () => {
   const [procesando, setProcesando] = useState(false);
   const [tarjeta, setTarjeta] = useState({ numero: '', exp: '', cvv: '' });
   const [regalos, setRegalos] = useState<any[]>([]);
+
+  // --- ESTADO DEL MODAL DE INFORMACIÓN ---
+  const [modal, setModal] = useState({ isOpen: false, title: '', message: '', type: 'info' as 'success'|'error'|'info' });
+
+  const showModal = (title: string, message: string, type: 'success'|'error'|'info' = 'success') => {
+    setModal({ isOpen: true, title, message, type });
+  };
 
   useEffect(() => {
     const updatedUser = { ...baseUser, monedas, puntos };
@@ -30,9 +38,11 @@ const DashboardEspectador = () => {
     if (monedas >= regalo.costo) {
       setMonedas((prev: number) => prev - regalo.costo);
       setPuntos((prev: number) => prev + regalo.puntos);
-      alert(`✅ Enviaste ${regalo.nombre}!`);
+      // MODAL DE ÉXITO
+      showModal("¡REGALO ENVIADO!", `Has enviado ${regalo.nombre} al streamer.\n\n💰 -${regalo.costo} Monedas\n⭐ +${regalo.puntos} Puntos`);
     } else {
-      alert(`❌ No tienes suficientes monedas.`);
+      // MODAL DE ERROR
+      showModal("SALDO INSUFICIENTE", `No tienes suficientes monedas para enviar ${regalo.nombre}.\nNecesitas ${regalo.costo - monedas} monedas más.`, 'error');
     }
   };
 
@@ -43,7 +53,8 @@ const DashboardEspectador = () => {
       setProcesando(false);
       setMostrarPasarela(false);
       setMonedas((prev: number) => prev + Number(montoRecarga));
-      alert(`🧾 PAGO EXITOSO\nSe han agregado ${montoRecarga} monedas.`);
+      // MODAL DE RECIBO
+      showModal("PAGO EXITOSO ✅", `Se han agregado ${montoRecarga} monedas a tu cuenta.\n\nGracias por tu compra.`);
       setTarjeta({ numero: '', exp: '', cvv: '' });
     }, 2000);
   };
@@ -51,7 +62,16 @@ const DashboardEspectador = () => {
   return (
     <div className="container">
       
-      {/* MODAL PASARELA */}
+      {/* MODAL DE INFORMACIÓN (Reemplaza alertas) */}
+      <ModalInfo 
+        isOpen={modal.isOpen} 
+        onClose={() => setModal({...modal, isOpen: false})} 
+        title={modal.title} 
+        message={modal.message}
+        type={modal.type}
+      />
+
+      {/* MODAL PASARELA (Este es el formulario de pago) */}
       {mostrarPasarela && (
         <div className="modal-overlay">
           <div className="modal-box">
@@ -79,7 +99,6 @@ const DashboardEspectador = () => {
         </div>
       )}
 
-      {/* HEADER PERFIL */}
       <div className="profile-header">
         <div className="profile-avatar">
             {baseUser.nombre.charAt(0).toUpperCase()}
@@ -90,7 +109,6 @@ const DashboardEspectador = () => {
         </div>
       </div>
 
-      {/* ESTADÍSTICAS */}
       <div className="dashboard-stats">
         <div className="stat-card">
           <h2 className="stat-number">{puntos.toLocaleString()}</h2>

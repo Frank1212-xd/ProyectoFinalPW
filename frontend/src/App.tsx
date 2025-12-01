@@ -14,7 +14,7 @@ import Registro from './paginas/Registro';
 
 function App() {
   return (
-    <div>
+    <div className="container">
       {/* El Navbar ahora es un componente independiente */}
       <Navbar />
 

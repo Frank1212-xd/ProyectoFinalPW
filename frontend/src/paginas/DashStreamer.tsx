@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import ModalInfo from '../componentes/ModalInfo'; // Asegúrate de tener este componente creado
 
 const REGALOS_DEFAULT = [
   { id: 1, nombre: "GG Emote", costo: 10, puntos: 5, icono: "👾" },
@@ -12,22 +13,28 @@ const NIVELES_DEFAULT = [
 ];
 
 const DashboardStreamer = () => {
-  // Estados de la sesión
   const [isLive, setIsLive] = useState(false);
   const [segundos, setSegundos] = useState(0);
   const [horasTotales, setHorasTotales] = useState(42.5);
   const [espectadores, setEspectadores] = useState(0);
-  const [rtmpStatus, setRtmpStatus] = useState("DESCONECTADO"); // Simulador RTMP
+  const [rtmpStatus, setRtmpStatus] = useState("DESCONECTADO");
   
-  // Alertas y Gestión
   const [alerta, setAlerta] = useState<{nombre: string, regalo: string, icono: string} | null>(null);
   const [regalos, setRegalos] = useState<any[]>([]);
   const [formRegalo, setFormRegalo] = useState({ nombre: '', costo: '', puntos: '', icono: '🎁' });
   const [niveles, setNiveles] = useState<any[]>([]);
 
-  // --- 1. RECUPERACIÓN DE SESIÓN (TOLERANCIA A FALLOS) ---
+  // --- ESTADOS PARA MODALES ---
+  const [modal, setModal] = useState({ isOpen: false, title: '', message: '', type: 'info' as 'success'|'error'|'info' });
+  
+  // Nuevo: Estado para guardar el ID del regalo que queremos borrar
+  const [idEliminar, setIdEliminar] = useState<number | null>(null);
+
+  const showModal = (title: string, message: string, type: 'success'|'error'|'info' = 'success') => {
+    setModal({ isOpen: true, title, message, type });
+  };
+
   useEffect(() => {
-    // Cargar Regalos y Niveles
     const regalosDB = localStorage.getItem('regalos_db');
     if (regalosDB) setRegalos(JSON.parse(regalosDB));
     else setRegalos(REGALOS_DEFAULT);
@@ -36,39 +43,30 @@ const DashboardStreamer = () => {
     if (nivelesDB) setNiveles(JSON.parse(nivelesDB));
     else setNiveles(NIVELES_DEFAULT);
 
-    // Cargar Horas Totales guardadas
     const storedHours = localStorage.getItem('streamer_horas_totales');
     if (storedHours) setHorasTotales(Number(storedHours));
 
-    // RECUPERAR SESIÓN EN VIVO (La magia del Req #29)
     const activeSession = localStorage.getItem('stream_start_time');
     if (activeSession) {
-      // Si hay una sesión guardada, calculamos cuánto tiempo ha pasado realmente
       const startTime = parseInt(activeSession, 10);
       const now = Date.now();
       const diffSeconds = Math.floor((now - startTime) / 1000);
-      
       setIsLive(true);
-      setSegundos(diffSeconds); // Restaurar tiempo exacto
+      setSegundos(diffSeconds);
       setRtmpStatus("CONECTADO (RECUPERADO)");
     }
   }, []);
 
-  // --- 2. PRECISIÓN DE TIEMPO (CRONÓMETRO REAL) ---
   useEffect(() => {
     let intervalo: any = null;
-
     if (isLive) {
       intervalo = setInterval(() => {
-        // En lugar de sumar 1, recalculamos contra la hora de inicio para evitar desfases
         const startTimeStr = localStorage.getItem('stream_start_time');
         if (startTimeStr) {
           const startTime = parseInt(startTimeStr, 10);
           setSegundos(Math.floor((Date.now() - startTime) / 1000));
         }
-
-        // Simular RTMP y Espectadores
-        setEspectadores(Math.floor(Math.random() * (150 - 100) + 100));
+        setEspectadores(Math.floor(Math.random() * (150 - 100) + 100)); 
         setRtmpStatus("CONECTADO (4000 kbps)");
       }, 1000);
     } else {
@@ -76,42 +74,28 @@ const DashboardStreamer = () => {
       setEspectadores(0);
       setRtmpStatus("DESCONECTADO");
     }
-
     return () => clearInterval(intervalo);
   }, [isLive]);
 
-  // --- LÓGICA DE INICIO / FIN CON SEGURIDAD ---
   const toggleTransmision = () => {
     if (isLive) {
-      // FINALIZAR:
-      // 1. Calcular horas exactas de esta sesión
       const horasSesion = segundos / 3600;
       const nuevasHorasTotales = horasTotales + horasSesion;
-      
       setHorasTotales(nuevasHorasTotales);
-      
-      // 2. Guardar en BD persistente
       localStorage.setItem('streamer_horas_totales', nuevasHorasTotales.toString());
-      
-      // 3. Limpiar sesión de "Recuperación"
       localStorage.removeItem('stream_start_time');
-      
       setSegundos(0);
       setIsLive(false);
       setRtmpStatus("DESCONECTADO");
-      alert(`Directo finalizado correctamente. Se han registrado ${horasSesion.toFixed(4)} horas con precisión.`);
+      showModal("RESUMEN DEL DIRECTO", `Has finalizado la transmisión.\n\n⏱️ Duración: ${formatearTiempo(segundos)}\n📊 Horas sumadas: +${horasSesion.toFixed(4)}h`);
     } else {
-      // INICIAR:
-      // 1. Guardar la marca de tiempo exacta de inicio (timestamp)
       const now = Date.now();
       localStorage.setItem('stream_start_time', now.toString());
-      
       setIsLive(true);
       setRtmpStatus("CONECTANDO AL SERVIDOR...");
     }
   };
 
-  // --- OTRAS FUNCIONES (Regalos, Niveles, Alertas) ---
   const handleCrearRegalo = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formRegalo.nombre || !formRegalo.costo) return;
@@ -120,13 +104,22 @@ const DashboardStreamer = () => {
     setRegalos(nuevaLista);
     localStorage.setItem('regalos_db', JSON.stringify(nuevaLista));
     setFormRegalo({ nombre: '', costo: '', puntos: '', icono: '🎁' });
+    showModal("¡REGALO CREADO!", `El regalo "${nuevo.nombre}" ahora está disponible en la tienda.`);
   };
 
-  const handleEliminarRegalo = (id: number) => {
-    if (window.confirm("¿Eliminar regalo?")) {
-      const filtrados = regalos.filter(r => r.id !== id);
+  // 1. En lugar de borrar directo, guardamos el ID y abrimos el modal de confirmación
+  const solicitarEliminar = (id: number) => {
+    setIdEliminar(id);
+  };
+
+  // 2. Esta función se ejecuta si el usuario dice "SÍ" en el modal
+  const confirmarEliminar = () => {
+    if (idEliminar !== null) {
+      const filtrados = regalos.filter(r => r.id !== idEliminar);
       setRegalos(filtrados);
       localStorage.setItem('regalos_db', JSON.stringify(filtrados));
+      setIdEliminar(null); // Cerramos modal
+      showModal("ELIMINADO", "El regalo ha sido eliminado correctamente.", "info");
     }
   };
 
@@ -137,7 +130,7 @@ const DashboardStreamer = () => {
 
   const guardarNiveles = () => {
     localStorage.setItem('niveles_db', JSON.stringify(niveles));
-    alert("✅ Configuración guardada");
+    showModal("CONFIGURACIÓN GUARDADA", "Los requisitos de nivel han sido actualizados para tu comunidad.");
   };
 
   const simularEvento = () => {
@@ -154,7 +147,44 @@ const DashboardStreamer = () => {
 
   return (
     <div className="container text-center">
-      {/* Alerta Overlay */}
+      
+      {/* --- MODAL INFORMATIVO (Éxito/Info) --- */}
+      <ModalInfo 
+        isOpen={modal.isOpen} 
+        onClose={() => setModal({...modal, isOpen: false})} 
+        title={modal.title} 
+        message={modal.message}
+        type={modal.type}
+      />
+
+      {/* --- MODAL DE CONFIRMACIÓN DE ELIMINACIÓN (Reemplaza al window.confirm) --- */}
+      {idEliminar !== null && (
+        <div className="modal-overlay">
+          <div className="modal-box text-center" style={{border: '2px solid #ff0000'}}>
+            <h2 className="text-red" style={{marginTop: 0}}>¿ELIMINAR REGALO?</h2>
+            <p className="text-muted">Esta acción no se puede deshacer.</p>
+            
+            <div style={{display: 'flex', gap: '10px', justifyContent: 'center', marginTop: '20px'}}>
+              <button 
+                onClick={() => setIdEliminar(null)} // Cancelar
+                className="btn-regresar" 
+                style={{marginTop: 0, borderColor: '#fff', color: '#fff'}}
+              >
+                CANCELAR
+              </button>
+              <button 
+                onClick={confirmarEliminar} // Confirmar
+                className="btn-delete" 
+                style={{width: 'auto', padding: '10px 20px', marginTop: 0}}
+              >
+                SÍ, ELIMINAR
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Overlay de Regalo Recibido */}
       {alerta && (
         <div className="gift-overlay">
           <span className="gift-icon-big">{alerta.icono}</span>
@@ -165,27 +195,30 @@ const DashboardStreamer = () => {
         </div>
       )}
 
-      {/* Header */}
       <div className="dashboard-header">
         <h1 className="text-neon">PANEL DE STREAMER</h1>
         <div style={{display: 'flex', justifyContent: 'center', gap: '20px', alignItems: 'center'}}>
             <p className="text-muted mb-0">Estado: {isLive ? <span className="live-badge">EN VIVO</span> : "OFFLINE"}</p>
-            {/* Indicador RTMP (Simulado) */}
             <p style={{fontSize: '0.8rem', color: isLive ? '#00ff41' : '#666', fontWeight: 'bold'}}>
                📡 SEÑAL: {rtmpStatus}
             </p>
         </div>
       </div>
       
-      {/* Stats */}
       <div className="dashboard-stats">
         <div className={`stat-card ${isLive ? 'active' : ''}`}>
           <h2 className={`stat-number ${isLive ? 'text-red' : ''}`}>{formatearTiempo(segundos)}</h2>
           <p className="text-muted">Tiempo de Sesión</p>
         </div>
+        
         <div className="stat-card">
           <h2 className="stat-number text-neon">{horasTotales.toFixed(4)} h</h2>
           <p className="text-muted">Total Acumulado</p>
+        </div>
+
+        <div className="stat-card">
+          <h2 className={`stat-number ${isLive ? 'text-neon' : ''}`}>{espectadores}</h2>
+          <p className="text-muted">Espectadores</p>
         </div>
       </div>
       
@@ -200,7 +233,6 @@ const DashboardStreamer = () => {
       </div>
 
       <div className="dashboard-layout">
-        {/* Gestión de Regalos */}
         <div className="dashboard-panel">
           <h2 className="section-title">Gestión de Regalos</h2>
           <div className="form-box">
@@ -223,13 +255,13 @@ const DashboardStreamer = () => {
                   <span className="text-neon">💰 {r.costo}</span>
                   <span>+{r.puntos}pts</span>
                 </div>
-                <button onClick={() => handleEliminarRegalo(r.id)} className="btn-delete">BORRAR</button>
+                {/* Cambiamos onClick para usar la nueva función */}
+                <button onClick={() => solicitarEliminar(r.id)} className="btn-delete">BORRAR</button>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Config Niveles */}
         <div className="dashboard-panel">
           <h2 className="section-title">Configurar Niveles</h2>
           <div className="level-config-box">
