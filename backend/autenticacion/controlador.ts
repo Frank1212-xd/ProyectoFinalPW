@@ -19,11 +19,11 @@ export const register = async (req: Request, res: Response) => {
 
         // 3. Guardar usuario (Aquí tu compañero conectará el ORM/Query)
         const newUser = {
-            id: Date.now().toString(), // ID temporal
+            id: Date.now(), // ID temporal
             nombre,
             email,
             password: passwordHash, // Guardamos el hash, NUNCA el texto plano
-            rol: 'espectador', // Por defecto
+            rol: 'streamer', // Por defecto
             monedas: 0,
             nivel: 1
         };

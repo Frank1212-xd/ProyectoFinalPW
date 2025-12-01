@@ -1,16 +1,16 @@
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './componentes/barranav';
-import Login from './paginas/paginas';
+import Login from './login/login';
 import { Inicio, Nosotros, TyC } from './paginas/paginas';
-import './App.css'; 
+import './App.css';
+import DashboardEspectador from './paginas/DashEspectador';
+import DashboardStreamer from './paginas/DashStreamer';
+import Registro from './paginas/Registro';
 
 // Nota: Deberías mover Registro y Dashboards a sus propios archivos en /pages también.
 // Por brevedad, asumo que ya entiendes el proceso y puedes moverlos tú mismo o dejarlos si prefieres.
 
 // Ejemplo rápido de componentes que faltan mover (para que no te de error al copiar):
-const Registro = () => <div className="container"><h1>Pagina Registro (Mover a archivo)</h1></div>;
-const DashboardEspectador = () => <div className="container"><h1>Panel Espectador (Mover a archivo)</h1></div>;
-const DashboardStreamer = () => <div className="container"><h1>Panel Streamer (Mover a archivo)</h1></div>;
 
 function App() {
   return (
@@ -25,7 +25,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Registro />} />
         <Route path="/dashboard-espectador" element={<DashboardEspectador />} />
-        <Route path="/dashboard-streamer" element={<DashboardStreamer />} />
+        <Route path="/dashboard-streamer" element={<DashboardStreamer/>} />
       </Routes>
     </div>
   );
